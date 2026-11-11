@@ -158,7 +158,8 @@ pub(super) fn queries(s: &mut Session, _: &Json) -> Result<Json> {
     ))
 }
 
-#[cfg(test)]
+// The imports are editing commands: GridCraft Viewer refuses them.
+#[cfg(all(test, feature = "editing"))]
 mod tests {
     use serde_json::json;
 

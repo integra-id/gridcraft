@@ -276,7 +276,7 @@ fn folds_in_place(s: &str) -> bool {
     })
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "editing"))]
 pub(super) fn replace_ci(text: &str, what: &str, with: &str) -> String {
     replace_ci_within(text, what, with, usize::MAX).unwrap_or_default()
 }

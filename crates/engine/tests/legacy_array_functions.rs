@@ -138,6 +138,8 @@ fn legacy_formulas_with_array_functions_show_one_value() {
 }
 
 #[test]
+// Types into cells (deletes rows): an editing command GridCraft Viewer refuses.
+#[cfg(feature = "editing")]
 fn typed_at_of_array_functions_saves_one_value() {
     let calls = array_calls();
     let mut s = session();
@@ -165,6 +167,7 @@ fn typed_at_of_array_functions_saves_one_value() {
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
+#[cfg(feature = "editing")]
 fn volatile(call: &str) -> bool {
     call.split('(').next().and_then(gridcraft_functions::lookup).is_some_and(|spec| spec.volatile)
 }
@@ -299,6 +302,8 @@ fn one_cell_ranges_and_formulas_at_the_nesting_limit_save_as_read() {
 /// IF's results, parentheses) to one cell: the `@` the reader put on each name is still the one
 /// legacy Excel implies, so the formulas save as legacy ones, without `_xlfn.SINGLE`.
 #[test]
+// Types into cells (deletes rows): an editing command GridCraft Viewer refuses.
+#[cfg(feature = "editing")]
 fn names_shrunk_by_deleting_rows_save_as_legacy() {
     let formulas: Vec<(String, String)> =
         ["SQRT(MM)", "SQRT(CHM)", "SQRT(NCH)", "SQRT(NIF)", "SQRT(PM)"].into_iter().enumerate().map(|(i, f)| (slot(i).a1(), f.to_string())).collect();
@@ -353,6 +358,7 @@ fn legacy_xlsx(formulas: &[(String, String)], names: &str) -> Vec<u8> {
     z.finish().unwrap().into_inner()
 }
 
+#[cfg(feature = "editing")]
 fn session() -> Session {
     let mut s = Session::new();
     s.new_workbook();
