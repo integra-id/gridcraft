@@ -39,9 +39,12 @@ pub fn start() {
         {
             create.instance_descriptor.backends = eframe::wgpu::Backends::GL;
         }
-        // `?host=parent`: a same-origin page framing GridCraft (such as a Nextcloud app) opens
-        // workbooks in it and stores what it saves (`host`).
-        let bridge = if query_param("host").as_deref() == Some("parent") { crate::host::Bridge::new() } else { None };
+        // Host modes (`craft-web-host`): `?host=parent`, a same-origin page framing GridCraft (such
+        // as a Nextcloud app), opens workbooks in it and stores what it saves (`host`). Unframed
+        // there is no parent, so that URL on its own stays the normal app with downloads.
+        // `data-host="page"` on the canvas opts a page in instead: it runs GridCraft in its own
+        // document and talks over DOM `CustomEvent`s on the canvas.
+        let bridge = crate::host::Bridge::detect(&canvas);
         let app_bridge = bridge.clone();
         // `?url=` (or its alias `?src=`): a workbook to fetch and open (`open_url`). Not in host
         // mode, where the parent sends the workbook.
@@ -53,7 +56,7 @@ pub fn start() {
                 Box::new(move |cc| {
                     let inbox: Inbox = Inbox::default();
                     let mut session = Session::new();
-                    // In host mode the parent sends the workbook to edit, and `?url=` names one to
+                    // In host mode the host sends the workbook to edit, and `?url=` names one to
                     // fetch: no sample meanwhile.
                     let q = if app_bridge.is_some() || address.is_some() { String::new() } else { query() };
                     // GridCraft Viewer: the engine refuses every command that edits. `file.new` is one,
@@ -113,6 +116,7 @@ pub fn start() {
                     }
                     let url_open =
                         address.as_deref().map(|a| open_url::UrlOpen::start(a, query_param("name").as_deref(), inbox.clone(), cc.egui_ctx.clone()));
+                    crate::api::install(&mut app, cc.egui_ctx.clone());
                     Ok(Box::new(WebShell { app, inbox, bridge: app_bridge, prefs, url_open }))
                 }),
             )
@@ -224,7 +228,7 @@ fn services(inbox: Inbox, ctx: egui::Context) -> Services {
             let ctx = ctx.clone();
             wasm_bindgen_futures::spawn_local(async move {
                 let Some(file) = rfd::AsyncFileDialog::new()
-                    .add_filter("Spreadsheets", &["xlsx", "xlsm", "xls", "xlsb", "ods", "csv", "tsv", "txt", "json"])
+                    .add_filter("Spreadsheets", &["xlsx", "xlsm", "xls", "xlsb", "ods", "csv", "tsv", "txt", "slk", "json"])
                     .pick_file()
                     .await
                 else {
