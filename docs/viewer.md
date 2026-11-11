@@ -121,7 +121,9 @@ The parsing and gating live in `crates/ui-egui/src/features.rs` (`Features`).
 A File page whose feature is off is left out of (or greyed in) the File page's list, and the
 File page opens on the first page still on; with every page off it doesn't open. Programmatic
 opens are not features: files named on the command line, `?url=`, `gridcraft:open` from a host
-page and the control channel still open workbooks with `open` hidden.
+page and the control channel (on the web also `window.gridcraft`, upstream's page command API)
+still open workbooks with `open` hidden. `window.gridcraft` runs commands as the control channel
+does: the viewer refuses those that edit, and the feature lists don't limit it.
 
 GridCraft has no grammar checking and no background spell checking. Its Spelling dialog (F7) is
 part of the editor and is already absent from the viewer, so there is no `spelling` feature
@@ -210,7 +212,8 @@ or disabled features don't run from them.
   `Content-Disposition` or the address (plus an extension from `Content-Type` when it has none);
   the engine tells the formats apart by content. *Opening <name>…* shows while it downloads, and
   a failure (bad address, network/CORS, HTTP error, too large, unreadable) shows a message box.
-  `?url=` wins over `?sample` and is ignored with `?host=parent`. The pure logic and its tests are
+  `?url=` wins over `?sample` and is ignored in host mode (`?host=parent`, or upstream's
+  `data-host="page"` on the canvas). The pure logic and its tests are
   in `apps/gridcraft-web/src/url_open.rs`, the browser side in `src/web/open_url.rs`; hosting
   notes in `packaging/web/README.md` (HOSTING.md in the package).
 

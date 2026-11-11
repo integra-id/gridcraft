@@ -3,7 +3,6 @@
 On the `office-viewer` branch the web app is GridCraft Viewer, which shows workbooks read-only
 (`docs/viewer.md`).
 
-
 `gridcraft-web-<version>.zip` (from the GitHub release, or `packaging/web/package.sh`) holds a
 static site in `gridcraft-web-<version>/`:
 
@@ -129,8 +128,8 @@ https://example.com/gridcraft/?url=https%3A%2F%2Ffiles.example.org%2Fq3.ods&name
   can't read shows a message box (*Couldn't open name: why*; for an address that isn't valid or
   can't be fetched, *Couldn't open the workbook: why*, or the `?name=` given) and is logged to the
   console; the viewer stays usable.
-- `?url=` takes precedence over `?sample`, and is ignored with `?host=parent` (the parent page
-  sends the workbook then).
+- `?url=` takes precedence over `?sample`, and is ignored in host mode (`?host=parent` in a
+  same-origin iframe, or `data-host="page"` on the canvas): the host page sends the workbook then.
 
 ## Embedding in a page (iframe)
 
@@ -188,7 +187,11 @@ downloading them. The two sides talk `postMessage` with plain window messages th
 | `gridcraft:failed` | app → page | `error`: the app couldn't start |
 
 In host mode the app starts with an empty workbook instead of a sample, so the framing page
-should guard leaving the page while changes are unsaved. `&author=` names the user for the
+should guard leaving the page while changes are unsaved. In GridCraft Viewer there is no Save or
+Save As and the workbook is never edited (view adjustments such as AutoFit or freezing don't
+count as changes), so `gridcraft:save` only carries exports (Export as PDF, a copy as .xlsx, CSV
+or HTML) and `gridcraft:dirty` stays `false`. `gridcraft:config` (above) is the viewer's own
+message, heard only in this iframe mode. `&author=` names the user for the
 notes and comments the app creates. Opening `?host=parent` outside an iframe gives the normal
 app with downloads.
 
@@ -257,11 +260,15 @@ Every GridCraft web build puts `window.gridcraft` on the page, from [`craft-web-
 
 ```js
 const book = await gridcraft.docInspect();               // sheets, used ranges, tables, charts, names, selection
-await gridcraft.execute("cell.set", { cell: "A1", input: "Total" });
+await gridcraft.execute("view.zoom", { percent: 150 });  // a view command; one that edits is refused
 const { data } = await gridcraft.screenshot();          // the canvas as PNG (base64)
 ```
 
-The API is there in every mode, with or without a host. Opening a workbook, handing a saved or exported file to the page, the file name and the unsaved flag stay with the host messages above.
+The API is there in every mode, with or without a host. In GridCraft Viewer it is read-only like
+the rest of the app: a command that edits (`cell.set`, `home.deleteRows`…) is refused with
+*GridCraft Viewer only views workbooks (editing is turned off)*. Like `?url=` and `gridcraft:open`
+it is a programmatic caller, so `?hide=`/`?disable=` don't limit it: they shape the interface
+the user sees, and the page that embeds the viewer already controls what it calls. Opening a workbook, handing a saved or exported file to the page, the file name and the unsaved flag stay with the host messages above.
 
 ## Renderer selection
 
