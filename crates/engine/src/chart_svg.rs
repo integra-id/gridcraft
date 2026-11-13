@@ -40,7 +40,7 @@ pub(crate) fn chart_svg(wb: &Workbook, sheet: usize, chart: &Chart, style: &str,
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "editing"))]
 fn prims_svg(prims: &[Prim], w: f32, h: f32, style: &str) -> String {
     prims_svg_within(prims, w, h, style, usize::MAX).unwrap_or_default()
 }
