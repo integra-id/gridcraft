@@ -79,7 +79,7 @@ fn theme_picker(app: &mut SheetApp, ui: &mut Ui, lang: Language, enabled: bool) 
             "dark" => "Dark",
             _ => "Light",
         };
-        craft_ui::ComboBox::from_id_salt("backstage_theme")
+        egui::ComboBox::from_id_salt("backstage_theme")
             .width(160.0)
             .selected_text(lang.tr(current))
             .show_ui(ui, |ui| {
@@ -98,7 +98,7 @@ fn theme_picker(app: &mut SheetApp, ui: &mut Ui, lang: Language, enabled: bool) 
 fn language_picker(app: &mut SheetApp, ui: &mut Ui, lang: Language, enabled: bool) {
     let label = ui.label(lang.tr("Interface language"));
     ui.add_enabled_ui(enabled, |ui| {
-        craft_ui::ComboBox::from_id_salt("backstage_language")
+        egui::ComboBox::from_id_salt("backstage_language")
             .width(160.0)
             .selected_text(lang.name())
             .show_ui(ui, |ui| {

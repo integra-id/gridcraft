@@ -9,6 +9,7 @@ description = "GridCraft MCP server: JSON-RPC 2.0 over stdio, driving a running 
 workspace = true
 
 [dependencies]
+craft-mcp-server = { workspace = true }
 gridcraft-engine = { workspace = true, features = ["editing", "macros"] }
 serde_json = { workspace = true }
 log = { workspace = true }
