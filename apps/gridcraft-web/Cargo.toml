@@ -1,6 +1,6 @@
 [package]
 name = "gridcraft-web"
-description = "GridCraft in the browser (eframe web runner, WebGPU with WebGL2 fallback)"
+description = "GridCraft in the browser (eframe web runner, WebGL2 through glow)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -28,7 +28,7 @@ log = { workspace = true }
 serde_json = { workspace = true }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
-eframe = { workspace = true, features = ["wgpu", "accesskit"] }
+eframe = { workspace = true, features = ["glow", "accesskit"] }
 rfd = { workspace = true }
 wasm-bindgen = "0.2"
 wasm-bindgen-futures = "0.4"

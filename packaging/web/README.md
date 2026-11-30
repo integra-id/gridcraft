@@ -76,8 +76,8 @@ hash, so they can be cached forever. Only `index.html` needs revalidation.
   or `gzip` and `Vary: Accept-Encoding`. Netlify and Cloudflare Pages compress on their own.
 - **Caching:** `Cache-Control: public, max-age=31536000, immutable` on the hashed `.wasm` and
   `.js` files, and `no-cache` on `index.html`.
-- **HTTPS:** WebGPU (and the clipboard) only work in a secure context, which means `https://`
-  or `http://localhost`. Over plain HTTP elsewhere, the app falls back to WebGL2.
+- **HTTPS:** the clipboard only works in a secure context, which means `https://` or
+  `http://localhost`. The app itself (WebGL2) also runs over plain HTTP.
 - **No special isolation headers:** GridCraft doesn't use `SharedArrayBuffer`, so it doesn't
   need `Cross-Origin-Opener-Policy` or `Cross-Origin-Embedder-Policy`. If your site already sends
   COEP `require-corp`, also send `Cross-Origin-Resource-Policy: same-origin` (or `cross-origin`
@@ -293,18 +293,17 @@ the user sees, and the page that embeds the viewer already controls what it call
 ## Renderer selection
 
 GridCraft's web build is the same egui app as the desktop one, compiled to wasm
-(`apps/gridcraft-web`). It renders with the backend `apps/gridcraft-web` selects (WebGPU
-where available, otherwise WebGL2). If the web app adds URL flags to force a backend (as the
-sibling Craft apps do with `?webgl` / `?cpu`), document them here; they also work on the
-iframe `src`.
+(`apps/gridcraft-web`). It renders with WebGL2, through eframe's glow renderer: the viewer draws
+flat 2D shapes, and glow leaves wgpu and its shader compiler out of the wasm (about 0.5 MB
+Brotli). There is no WebGPU backend and no flag to choose one; the earlier `?webgl` flag is gone
+(it is ignored).
 
-A browser with neither WebGPU nor WebGL2 gets a message in place of the app.
+A browser without WebGL2 gets a message in place of the app.
 
 ## Query parameters
 
 | Parameter | Effect |
 |---|---|
-| `?webgl` | Force the WebGL2 backend |
 | `?sample=sales\|budget\|grades` | Open a built-in sample |
 | `?url=ADDRESS` / `?src=ADDRESS` (`&name=NAME`) | Open the workbook at that address (*Opening a workbook from an address*) |
 | `?chrome=none\|notitlebar\|nofiletab` | Leave out the title bar and/or the File tab |

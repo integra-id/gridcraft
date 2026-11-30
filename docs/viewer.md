@@ -207,7 +207,8 @@ or disabled features don't run from them.
   these tests without default features.
 - **Desktop app** (`apps/gridcraft`): sets `session.viewer = true` after any `--sample` (made
   with `file.new`) and titles the window *GridCraft Viewer*.
-- **Web app** (`apps/gridcraft-web`): sets `session.viewer = true`, then opens any `?sample=`
+- **Web app** (`apps/gridcraft-web`): renders with WebGL2 through eframe's glow renderer (no wgpu or
+  WebGPU, which keeps about 0.5 MB Brotli out of the wasm), sets `session.viewer = true`, then opens any `?sample=`
   with `sample::open` (`file.new` is an editing command), with the page title *GridCraft Viewer*.
   `?url=ADDRESS` (alias `?src=`; `?url=` wins; optional `&name=`) fetches a workbook at start-up
   and queues it in the inbox as a dropped file, so it opens read-only like any other:

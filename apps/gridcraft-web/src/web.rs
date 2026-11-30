@@ -10,7 +10,7 @@ mod open_url;
 const CANVAS_ID: &str = "gridcraft_canvas";
 const LOADING_ID: &str = "gridcraft_loading";
 
-/// Starts the eframe web runner for the GridCraft canvas. It adjusts the WebGPU device limits to the adapter's, optionally selects the WebGL backend from the query string, and builds the shell with the requested sample or host bridge, browser language rules, stored preferences and the loading/error page state.
+/// Starts the eframe web runner for the GridCraft canvas. It renders with WebGL2 (glow) and builds the shell with the requested sample or host bridge, browser language rules, stored preferences and the loading/error page state.
 pub fn start() {
     eframe::WebLogger::init(log::LevelFilter::Info).ok();
     wasm_bindgen_futures::spawn_local(async {
@@ -22,23 +22,9 @@ pub fn start() {
             log::error!("missing <canvas id=\"{CANVAS_ID}\">");
             return;
         };
-        let mut options = eframe::WebOptions::default();
-        if let eframe::egui_wgpu::WgpuSetup::CreateNew(setup) = &mut options.wgpu_options.wgpu_setup {
-            let default_descriptor = std::sync::Arc::clone(&setup.device_descriptor);
-
-            setup.device_descriptor = std::sync::Arc::new(move |adapter| {
-                let mut descriptor = default_descriptor(adapter);
-
-                descriptor.required_limits = descriptor.required_limits.or_worse_values_from(&adapter.limits());
-
-                descriptor
-            });
-        }
-        if query().contains("webgl")
-            && let eframe::egui_wgpu::WgpuSetup::CreateNew(create) = &mut options.wgpu_options.wgpu_setup
-        {
-            create.instance_descriptor.backends = eframe::wgpu::Backends::GL;
-        }
+        // WebGL2 through glow: the viewer draws flat 2D shapes, which WebGL2 does as well as WebGPU, and the
+        // glow renderer leaves wgpu and its shader compiler (naga) out of the wasm.
+        let options = eframe::WebOptions::default();
         // Host modes (`craft-web-host`): `?host=parent`, a same-origin page framing GridCraft (such
         // as a Nextcloud app), opens workbooks in it and stores what it saves (`host`). Unframed
         // there is no parent, so that URL on its own stays the normal app with downloads.
@@ -128,9 +114,7 @@ pub fn start() {
         if let Some(el) = document.get_element_by_id(LOADING_ID) {
             match result {
                 Ok(()) => el.remove(),
-                Err(e) => {
-                    el.set_inner_html(&format!("<p>GridCraft Viewer failed to start: {e:?}</p><p>A browser with WebGPU or WebGL2 is required.</p>"))
-                }
+                Err(e) => el.set_inner_html(&format!("<p>GridCraft Viewer failed to start: {e:?}</p><p>A browser with WebGL2 is required.</p>")),
             }
         }
     });
