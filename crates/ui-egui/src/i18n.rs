@@ -56,6 +56,10 @@ pub enum Language {
     Ro,
 }
 
+/// Whether this build has every interface language (the `all-languages` feature). Without it the
+/// interface is English: no other language is offered or parsed, and a stored one draws in English.
+pub const ALL_LANGUAGES: bool = cfg!(feature = "all-languages");
+
 impl Language {
     pub const ALL: [Self; 19] = [
         Self::En,
@@ -83,6 +87,9 @@ impl Language {
     /// then the rest by their own name with accents folded, so Čeština sits under C. Names in
     /// other scripts follow the Latin ones in code point order: Cyrillic, then the CJK languages.
     pub fn for_picker() -> Vec<Self> {
+        if !ALL_LANGUAGES {
+            return vec![Self::En];
+        }
         let mut rest: Vec<Self> = Self::ALL.into_iter().filter(|l| *l != Self::En).collect();
         rest.sort_by_cached_key(|l| name_sort_key(l.name()));
         std::iter::once(Self::En).chain(rest).collect()
@@ -145,10 +152,14 @@ impl Language {
     /// Every code `app.language.set` takes, quoted and joined (`"en"|"es"|…`), for command docs
     /// and errors.
     pub fn code_list(separator: &str) -> String {
-        Self::ALL.iter().map(|l| format!("\"{}\"", l.code())).collect::<Vec<_>>().join(separator)
+        Self::ALL.iter().filter(|l| ALL_LANGUAGES || **l == Self::En).map(|l| format!("\"{}\"", l.code())).collect::<Vec<_>>().join(separator)
     }
 
     fn from_tag(tag: &str) -> Option<Self> {
+        Self::from_any_tag(tag).filter(|l| ALL_LANGUAGES || *l == Self::En)
+    }
+
+    fn from_any_tag(tag: &str) -> Option<Self> {
         match tag.trim().split(['-', '_']).next()?.to_ascii_lowercase().as_str() {
             "en" => Some(Self::En),
             "es" => Some(Self::Es),
@@ -187,7 +198,7 @@ impl Language {
     }
 
     pub fn formula_locale(self) -> gridcraft_engine::formula::FormulaLocale {
-        if self == Self::Es { gridcraft_engine::formula::FormulaLocale::Es } else { gridcraft_engine::formula::FormulaLocale::En }
+        if ALL_LANGUAGES && self == Self::Es { gridcraft_engine::formula::FormulaLocale::Es } else { gridcraft_engine::formula::FormulaLocale::En }
     }
 
     /// Translates an interface label; untranslated labels fall back to English.
@@ -207,6 +218,9 @@ impl Language {
 
     /// The catalog entry for `text`, if this language has one.
     fn translated(self, text: &str) -> Option<&'static str> {
+        if !ALL_LANGUAGES {
+            return None;
+        }
         match self {
             Self::En => None,
             Self::Es => es::translate(text),
@@ -258,6 +272,9 @@ impl Language {
 
     /// The function help tables (descriptions, argument names) of the languages that have them.
     fn function_help(self) -> Option<(HelpTable, HelpTable)> {
+        if !ALL_LANGUAGES {
+            return None;
+        }
         match self {
             Self::Es => Some((es_functions::DESCRIPTIONS, es_functions::ARGUMENTS)),
             Self::PtBr => Some((pt_functions::DESCRIPTIONS, pt_functions::ARGUMENTS)),

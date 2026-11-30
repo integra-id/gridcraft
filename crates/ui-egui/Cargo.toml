@@ -9,7 +9,7 @@ description = "GridCraft egui frontend (Excel-style UI); swappable — nothing b
 workspace = true
 
 [features]
-default = ["editor", "egui-fonts"]
+default = ["editor", "egui-fonts", "all-languages"]
 # The editing interface. Without it the app is always GridCraft Viewer (`viewer::EDITOR`): the
 # web viewer builds without it.
 editor = ["gridcraft-engine/editing", "gridcraft-engine/macros"]
@@ -17,6 +17,9 @@ editor = ["gridcraft-engine/editing", "gridcraft-engine/macros"]
 # them. Without it the same faces come from craft-ui's deflated copies, which the UI runtime links
 # anyway, so a build doesn't carry two copies: the web viewer builds without it.
 egui-fonts = ["egui/default_fonts", "egui/monochrome_emoji_fonts"]
+# Every interface language (`i18n`). Without it the interface is English only and the other
+# languages' catalogues are left out of the build: the web viewer builds without it.
+all-languages = []
 
 [dependencies]
 # The UI runtime that hosts this egui UI (`src/framework.rs`) and the framework dialogs, from the

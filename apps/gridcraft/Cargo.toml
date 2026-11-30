@@ -14,7 +14,7 @@ workspace = true
 gridcraft-engine = { workspace = true, features = ["editing", "macros"] }
 # The desktop keeps the editing interface compiled in; `main` opens it as GridCraft Viewer
 # (`session.viewer`), so the engine refuses every command that edits.
-gridcraft-ui-egui = { workspace = true, features = ["editor"] }
+gridcraft-ui-egui = { workspace = true, features = ["editor", "egui-fonts", "all-languages"] }
 gridcraft-sandbox = { workspace = true }
 eframe = { workspace = true, features = ["default_fonts", "wgpu", "accesskit", "wayland", "x11", "clipboard"] }
 egui = { workspace = true }

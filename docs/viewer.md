@@ -116,7 +116,7 @@ The parsing and gating live in `crates/ui-egui/src/features.rs` (`Features`).
 | `zoom` | The toolbar's **Fit**, −, %, +, the status bar's zoom controls, the Zoom dialog and Ctrl+wheel/pinch zoom |
 | `options` | File › Options (also turns off `theme` and `language`) |
 | `theme` | The display theme picker in Options |
-| `language` | The interface language picker in Options |
+| `language` | The interface language picker in Options (the web viewer is English only and has none) |
 
 A File page whose feature is off is left out of (or greyed in) the File page's list, and the
 File page opens on the first page still on; with every page off it doesn't open. Programmatic
@@ -207,6 +207,10 @@ or disabled features don't run from them.
   these tests without default features.
 - **Desktop app** (`apps/gridcraft`): sets `session.viewer = true` after any `--sample` (made
   with `file.new`) and titles the window *GridCraft Viewer*.
+- **Interface languages**: `gridcraft-ui-egui`'s `all-languages` feature (on for the desktop app)
+  holds the 18 translated interfaces. The web viewer builds without it: its interface is English
+  only, Options has no language picker, `app.language.set` takes only `en`, the browser's language
+  is not followed, and formulas use English function names (about 0.2 MB Brotli less).
 - **Web app** (`apps/gridcraft-web`): renders with WebGL2 through eframe's glow renderer (no wgpu or
   WebGPU, which keeps about 0.5 MB Brotli out of the wasm), sets `session.viewer = true`, then opens any `?sample=`
   with `sample::open` (`file.new` is an editing command), with the page title *GridCraft Viewer*.

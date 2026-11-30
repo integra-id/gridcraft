@@ -46,10 +46,13 @@ Trimmed for the viewer after the merge (same toolchain):
 |---|---:|---:|---:|
 | 0.20.0 merge (`1eb473fb`) | 19.55 MB | 7.86 MB | 5.99 MB |
 | + one copy of egui's faces (`egui-fonts` off) and no printer controls | 16.46 MB | 6.67 MB | 5.13 MB |
-| + zip without zopfli (this branch) | **16.41 MB** | **6.65 MB** | **5.12 MB** |
+| + zip without zopfli | 16.41 MB | 6.65 MB | 5.12 MB |
+| + WebGL2 through glow instead of wgpu (JS 103 KB / 12 KB Brotli) | 14.69 MB | 5.96 MB | 4.61 MB |
+| + English-only interface (no `all-languages`; this branch) | **13.78 MB** | **5.69 MB** | **4.39 MB** |
 
 The printer controls pulled in most of craft-ui's widget code; a browser has no printer queues, so
-they never showed. What remains above 0.19.1 is mostly the craft-ui runtime itself (input and focus
+they never showed. The last two are behaviour changes (no WebGPU; no interface language but English). What remains
+is mostly the craft-ui runtime itself (input and focus
 routing, its font stack with the Inter faces, and resvg/usvg/tiny-skia for its pointer art) and a
 second and third copy of the font parsers (read-fonts/skrifa/harfrust versions craft-libs pins).
 
@@ -183,7 +186,8 @@ https://example.com/gridcraft/?url=https%3A%2F%2Ffiles.example.org%2Fq3.ods&name
   feature in both lists is hidden; unknown names are ignored with a warning in the browser console.
   The names are `file`, `open`, `drop`, `samples`, `export`, `pdf`, `print`, `find`, `goto`, `copy`,
   `view`, `zoom`, `options`, `theme` and `language` (`open` includes `drop`, `export` includes
-  `pdf`, `options` includes `theme` and `language`); `docs/viewer.md` in the source says what
+  `pdf`, `options` includes `theme` and `language`; the web viewer's interface is English only,
+  so it shows no language picker anyway); `docs/viewer.md` in the source says what
   each covers. There is no `spelling`: the viewer has no spelling or grammar checking. This is
   presentation, not security: a user with the page's address can drop the parameters.
 - **Host page (`?host=parent`):** a same-origin parent can change the features at any time with

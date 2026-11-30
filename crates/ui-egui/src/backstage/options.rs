@@ -62,7 +62,8 @@ fn general_options(app: &mut SheetApp, ui: &mut Ui, lang: Language) {
             theme_picker(app, ui, lang, theme == crate::Show::Shown);
             ui.end_row();
         }
-        if language != crate::Show::Hidden {
+        // An English-only build (no `all-languages`) has nothing to pick.
+        if language != crate::Show::Hidden && crate::i18n::ALL_LANGUAGES {
             language_picker(app, ui, lang, language == crate::Show::Shown);
             ui.end_row();
         }
