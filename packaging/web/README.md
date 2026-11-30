@@ -40,6 +40,19 @@ upstream's: the window now runs on the shared craft-libs UI (`craft-ui`, with re
 icons, `craft-i18n` with ICU date and collation data, print, settings and cloud panels) and
 reads ODS and more PDF image codecs.
 
+Trimmed for the viewer after the merge (same toolchain):
+
+| Build | wasm raw | wasm gzip -9 | wasm Brotli 11 |
+|---|---:|---:|---:|
+| 0.20.0 merge (`1eb473fb`) | 19.55 MB | 7.86 MB | 5.99 MB |
+| + one copy of egui's faces (`egui-fonts` off) and no printer controls | 16.46 MB | 6.67 MB | 5.13 MB |
+| + zip without zopfli (this branch) | **16.41 MB** | **6.65 MB** | **5.12 MB** |
+
+The printer controls pulled in most of craft-ui's widget code; a browser has no printer queues, so
+they never showed. What remains above 0.19.1 is mostly the craft-ui runtime itself (input and focus
+routing, its font stack with the Inter faces, and resvg/usvg/tiny-skia for its pointer art) and a
+second and third copy of the font parsers (read-fonts/skrifa/harfrust versions craft-libs pins).
+
 Brotli is what a browser downloads from a host that serves the `.br` copies: 3.59 MB in place of
 5.73 MB (−37%). That is −49% raw and −46% gzip. No fonts are duplicated. The 1.4 MB of
 embedded faces are egui's defaults and its monochrome emoji, which the UI needs for its symbols.
