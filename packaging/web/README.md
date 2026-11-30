@@ -33,6 +33,13 @@ fat LTO, one codegen unit, `strip`, `panic = "abort"`), runs `wasm-opt -Oz`, and
 | + no macro editor, code editor or cell editor, and no macro runtime | 13.42 MB | 5.21 MB | 3.89 MB | 170 / 24 / 20 KB |
 | + no editing commands in the engine (this branch) | **12.25 MB** | **4.73 MB** | **3.59 MB** | 170 / 24 / 20 KB |
 
+After the 0.20.0 merge (measured on 2026-11-30, wasm-opt 131, trunk 0.22.1, Rust 1.100.1) the same
+viewer build is 19.55 MB raw, 7.86 MB gzip and **5.99 MB Brotli** (js 187 / 26 / 21 KB). The
+0.19.1 viewer measures 13.60 MB raw and 3.99 MB Brotli with the same toolchain, so the growth is
+upstream's: the window now runs on the shared craft-libs UI (`craft-ui`, with resvg/usvg SVG
+icons, `craft-i18n` with ICU date and collation data, print, settings and cloud panels) and
+reads ODS and more PDF image codecs.
+
 Brotli is what a browser downloads from a host that serves the `.br` copies: 3.59 MB in place of
 5.73 MB (−37%). That is −49% raw and −46% gzip. No fonts are duplicated. The 1.4 MB of
 embedded faces are egui's defaults and its monochrome emoji, which the UI needs for its symbols.
