@@ -194,6 +194,52 @@ pub(crate) fn drop_unparseable_fonts(fonts: &mut FontDefinitions) {
 /// in `epaint_default_fonts`). It is present whenever egui is built with `default_fonts`.
 const HACK: &str = "Hack";
 
+/// egui's default font definitions, with its monochrome emoji faces: what `FontDefinitions::default()` gives with
+/// egui's `default_fonts` and `monochrome_emoji_fonts`.
+#[cfg(feature = "egui-fonts")]
+pub(crate) fn egui_default_fonts() -> FontDefinitions {
+    FontDefinitions::default()
+}
+
+/// egui's default font definitions built from craft-ui's deflated copies of the same faces (the web viewer, which
+/// builds egui without `default_fonts`): the same keys, tweaks and family order as egui's own, so the interface draws
+/// in the same faces and the wasm carries one copy of each instead of two.
+#[cfg(not(feature = "egui-fonts"))]
+pub(crate) fn egui_default_fonts() -> FontDefinitions {
+    deflated_egui_fonts()
+}
+
+/// [`egui_default_fonts`] from craft-ui's deflated faces.
+#[cfg(any(test, not(feature = "egui-fonts")))]
+fn deflated_egui_fonts() -> FontDefinitions {
+    let deflated = craft_ui::fonts::deflated_default_definitions();
+    let mut fonts = FontDefinitions::empty();
+    for key in [HACK, "Ubuntu-Light", "egui-icons"] {
+        if let Some(data) = deflated.font_data.get(key) {
+            fonts.font_data.insert(key.to_owned(), Arc::clone(data));
+        }
+    }
+    if let Some(data) = craft_ui::fonts::noto_emoji() {
+        fonts.font_data.insert("NotoEmoji-Regular".to_owned(), Arc::new(data));
+    }
+    if let Some(data) = craft_ui::fonts::emoji_icon_font() {
+        fonts.font_data.insert("emoji-icon-font".to_owned(), Arc::new(data));
+    }
+    let family = |names: &[&str]| -> Vec<String> {
+        names
+            .iter()
+            .chain(&["egui-icons", "NotoEmoji-Regular", "emoji-icon-font"])
+            .filter(|n| fonts.font_data.contains_key(**n))
+            .map(|n| (*n).to_owned())
+            .collect()
+    };
+    let monospace = family(&[HACK, "Ubuntu-Light"]);
+    let proportional = family(&["Ubuntu-Light"]);
+    fonts.families.insert(FontFamily::Monospace, monospace);
+    fonts.families.insert(FontFamily::Proportional, proportional);
+    fonts
+}
+
 /// The permitted craft-fonts faces with their `FontDefinitions` keys, in manifest order. Empty
 /// without a `CRAFT_FONTS_DIR` checkout at build time. The filter is repeated here so a stale
 /// generated table can never smuggle in a barred face or a web-build face outside the allowlist.
@@ -499,7 +545,7 @@ pub(super) fn font_definitions_impl(
     installed: Vec<(String, Vec<crate::fonts::Face>)>,
     system: bool,
 ) -> FontDefinitions {
-    let mut fonts = FontDefinitions::default();
+    let mut fonts = egui_default_fonts();
     let base_prop: Vec<String> = fonts.families.get(&FontFamily::Proportional).cloned().unwrap_or_default();
     let base_mono: Vec<String> = fonts.families.get(&FontFamily::Monospace).cloned().unwrap_or_default();
     let mut bound: Vec<String> = Vec::new();
@@ -638,6 +684,20 @@ fn append_craft_faces(fonts: &mut FontDefinitions) {
 #[cfg(test)]
 mod font_binding_tests {
     use super::*;
+
+    /// The web viewer's font set (craft-ui's deflated faces) is egui's own: same faces, bytes, tweaks and families.
+    #[test]
+    #[cfg(feature = "egui-fonts")]
+    fn deflated_egui_fonts_match_egui_defaults() {
+        let (ours, egui) = (deflated_egui_fonts(), FontDefinitions::default());
+        assert_eq!(ours.families, egui.families);
+        assert_eq!(ours.font_data.keys().collect::<Vec<_>>(), egui.font_data.keys().collect::<Vec<_>>());
+        for (key, data) in &egui.font_data {
+            let mine = &ours.font_data[key];
+            assert!((*mine.font).as_ref() == (*data.font).as_ref(), "{key} has other bytes");
+            assert_eq!(mine.tweak.scale, data.tweak.scale, "{key} has another scale");
+        }
+    }
 
     /// Synthetic bytes make this metadata check independent of the host's installed fonts.
     #[test]

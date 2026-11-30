@@ -9,10 +9,14 @@ description = "GridCraft egui frontend (Excel-style UI); swappable — nothing b
 workspace = true
 
 [features]
-default = ["editor"]
+default = ["editor", "egui-fonts"]
 # The editing interface. Without it the app is always GridCraft Viewer (`viewer::EDITOR`): the
 # web viewer builds without it.
 editor = ["gridcraft-engine/editing", "gridcraft-engine/macros"]
+# egui's bundled faces (Hack, Ubuntu Light, egui-icons, Noto Emoji, emoji-icon-font) as egui ships
+# them. Without it the same faces come from craft-ui's deflated copies, which the UI runtime links
+# anyway, so a build doesn't carry two copies: the web viewer builds without it.
+egui-fonts = ["egui/default_fonts", "egui/monochrome_emoji_fonts"]
 
 [dependencies]
 # The UI runtime that hosts this egui UI (`src/framework.rs`) and the framework dialogs, from the
@@ -26,10 +30,11 @@ craft-theme = { workspace = true }
 craft-window = { workspace = true }
 gridcraft-engine = { workspace = true }
 gridcraft-chart = { workspace = true }
-# `monochrome_emoji_fonts` restores the Noto Emoji and emoji-icon faces that 0.37 moved behind
-# this feature. The UI draws ✕, ◀, ↘ and 📋 as text; without these faces the strict kittest
-# harness (and a host with no symbol font) renders them as tofu.
-egui = { workspace = true, features = ["default_fonts", "monochrome_emoji_fonts"] }
+# The `egui-fonts` feature turns on `default_fonts` and `monochrome_emoji_fonts` (the Noto Emoji and
+# emoji-icon faces that 0.37 moved behind it). The UI draws ✕, ◀, ↘ and 📋 as text; without these
+# faces the strict kittest harness (and a host with no symbol font) renders them as tofu, so a
+# build without the feature takes them from craft-ui (`theme::font_setup::egui_default_fonts`).
+egui = { workspace = true }
 egui_extras = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
