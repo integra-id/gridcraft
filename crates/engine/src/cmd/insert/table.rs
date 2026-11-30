@@ -3,7 +3,7 @@ use super::{
     block, bool_param, edit, json, rewrite, shift_cell_features, str_param, target_range, target_sheet, with,
 };
 
-#[cfg(test)]
+#[cfg(all(test, feature = "editing"))]
 pub(super) fn compiled() -> bool {
     true
 }

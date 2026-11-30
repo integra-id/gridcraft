@@ -945,7 +945,9 @@ pub fn filter_values(wb: &Workbook, sheet: usize, col: u32) -> Vec<(String, bool
     filter_choices(wb, sheet, col).into_iter().map(|c| (c.label, c.checked)).collect()
 }
 
+// The tests fill cells first (`range.setValues`), an editing command GridCraft Viewer refuses.
 #[cfg(test)]
+#[cfg(feature = "editing")]
 mod unicode_filter_tests {
     use super::*;
 

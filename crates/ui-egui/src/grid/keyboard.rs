@@ -205,6 +205,10 @@ fn handle_ime_commit(app: &mut SheetApp, ev: &egui::Event, shortcut_pressed: boo
 /// `PlatformOutput` is rebuilt every frame, so returning early (an editor, a dialog or another
 /// widget taking focus) simply leaves `ime` as `None` and the input method turns off.
 fn request_grid_ime(app: &SheetApp, ctx: &egui::Context, resp: &egui::Response, geo: &Geo, sh: &Sheet) {
+    // The viewer types into no cell: no input method, so a typed key is refused like any other.
+    if app.is_viewer() {
+        return;
+    }
     if !ctx.memory(|m| m.owns_ime_events(resp.id)) {
         return;
     }
@@ -364,6 +368,11 @@ fn viewer_keys(app: &mut SheetApp, events: &mut Vec<egui::Event>) {
         }
         egui::Event::Text(text) => {
             refused |= !(text.is_empty() || (space_chord && text.trim().is_empty()));
+            false
+        }
+        // Text an input method finished composing would start a cell edit.
+        egui::Event::Ime(egui::ImeEvent::Commit(text)) => {
+            refused |= !text.is_empty();
             false
         }
         egui::Event::Key { key: Key::Enter, pressed, modifiers: m, .. } => {

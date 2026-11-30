@@ -641,6 +641,15 @@ mod tests {
     }
 
     #[test]
+    fn the_viewer_offers_no_quick_analysis() {
+        let mut app = viewer_app();
+        let _ = app.run("selection.set", json!({"range": "B2:C4"}));
+        assert!(app.run("ui.quickAnalysis", json!({"open": true})).is_err());
+        assert!(crate::quick_analysis::toggle(&mut app, Some(true)).is_err());
+        assert!(app.grid.quick_analysis.open.is_none(), "Quick Analysis opened in the viewer");
+    }
+
+    #[test]
     fn the_viewer_doesnt_start_a_cell_edit() {
         let mut app = viewer_app();
         app.begin_edit(Some("5".into()), false);

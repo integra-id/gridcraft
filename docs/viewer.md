@@ -144,17 +144,22 @@ or disabled features don't run from them.
   save.
 - **Typing, F2, Enter-to-edit, Delete/Backspace, cut, paste and the checkbox Space toggle** do
   nothing on the grid and say why in the "read only" toast, as shortcuts bound to editing
-  commands do. Enter only moves.
+  commands do. Enter only moves. IME input (CJK and other composed text) opens no editor either,
+  and a committed composition is dropped with the same toast.
 - **Mouse editing**: the fill handle, moving cells, objects and columns, resizing objects and
   validation pick-lists are off. Drags select, resize rows and columns and move the freeze lines
   (view adjustments).
 - **Context menus**: the cell menu offers Copy, Select All, Find…, Go To… and the view
   adjustments above. The AutoFilter menu has no Sort. The sheet-tab menu is gone, and tabs can't
   be renamed, moved or added.
+- **Quick Analysis** (upstream's selection button and Ctrl+Q) is hidden: every tile edits
+  (formatting, charts, totals, tables, sparklines). WordArt, like every object insert, is refused.
 - **The File page** shows only Open, Print, Export, Close and Options (`viewer::BACKSTAGE_PAGES`).
   Home, New, Info, Save, Save As and Account are hidden. Export has an *Excel Workbook copy* row.
 - **Dialogs**: only Find, Go To, Zoom, About, command search and the workbook-password prompt open
-  (`viewer::DIALOGS`). Save As becomes *save a copy as .xlsx*.
+  (`viewer::DIALOGS`). Save As becomes *save a copy as .xlsx*. A workbook reserved with a
+  modify password (write reservation) opens read-only with a note instead of upstream's
+  password-or-read-only prompt.
 - Interface-only editing is refused too (`viewer::UI_EDITING`: ribbon tabs, formula-bar
   expansion, Python mode, AutoComplete).
 

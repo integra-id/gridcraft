@@ -3,6 +3,11 @@ use super::{Key, Modifiers, SheetApp, json};
 /// Ctrl+Q (Control+Q in Excel for Mac): Quick Analysis. A single cell has nothing to analyse,
 /// which is not worth an alert, but several areas deserve to be told why nothing opened.
 pub(crate) fn quick_analysis(app: &mut SheetApp) {
+    // The viewer says why nothing opens, as a refused command does.
+    if app.is_viewer() {
+        app.toast = Some((gridcraft_engine::viewer::REASON.to_string(), crate::now_ms()));
+        return;
+    }
     if let Err(e) = crate::quick_analysis::toggle(app, None)
         && app.session.active().is_some_and(|d| d.selection.ranges.len() > 1)
     {

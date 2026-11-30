@@ -142,6 +142,10 @@ pub fn tiles(tab: Tab, range: &str, sheet_name: &str, by_rows: bool) -> Vec<Tile
 /// Ctrl+Q and the `ui.quickAnalysis` command: opens the popup for the selection (or closes it).
 /// Errors for a single cell, where there is nothing to analyse.
 pub fn toggle(app: &mut SheetApp, on: Option<bool>) -> Result<Json, String> {
+    if app.is_viewer() {
+        app.grid.quick_analysis.open = None;
+        return Err(gridcraft_engine::viewer::REASON.to_string());
+    }
     let d = app.session.active().ok_or("no workbook open")?;
     if d.selection.ranges.len() > 1 {
         return Err("Quick Analysis works on one block of cells; select a single contiguous range.".into());
@@ -164,7 +168,10 @@ pub fn toggle(app: &mut SheetApp, on: Option<bool>) -> Result<Json, String> {
 /// an open dialog or menu, and the paged views have no corner to hang them on.
 pub fn is_hidden(app: &SheetApp, geo: &Geo, sh: &Sheet) -> bool {
     let Some(d) = app.session.active() else { return true };
-    d.selection.ranges.len() > 1
+    // Every Quick Analysis tile adds formatting, a chart, totals, a table or sparklines: the
+    // viewer edits nothing, so it never offers the button.
+    app.is_viewer()
+        || d.selection.ranges.len() > 1
         || d.selection.current().is_single()
         || app.editor.is_some()
         || app.dialog.is_some()

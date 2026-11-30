@@ -3,7 +3,7 @@ use super::{
     split_sheet, str_param, target_ranges, target_sheet,
 };
 
-#[cfg(test)]
+#[cfg(all(test, feature = "editing"))]
 pub(super) fn compiled() -> bool {
     true
 }

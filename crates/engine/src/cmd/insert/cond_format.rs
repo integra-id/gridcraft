@@ -4,7 +4,7 @@ use super::{
     u32_param,
 };
 
-#[cfg(test)]
+#[cfg(all(test, feature = "editing"))]
 pub(super) fn compiled() -> bool {
     true
 }

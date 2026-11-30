@@ -95,6 +95,18 @@ fn refused_commands_leave_the_workbook_alone() {
     }
 }
 
+/// Upstream's WordArt is an object edit: the viewer refuses inserting and formatting it.
+#[test]
+fn wordart_is_refused() {
+    let mut s = viewer_session();
+    let before = s.doc().unwrap().wb.clone();
+    for id in ["insert.wordArt", "wordArt.set"] {
+        assert!(viewer::refuses_id(id), "{id} allowed in the viewer");
+        assert!(matches!(s.execute(id, json!({"text": "Hi", "id": 1})), Err(EngineError::Disabled(..))), "{id} ran in the viewer");
+    }
+    assert!(Arc::ptr_eq(&s.doc().unwrap().wb, &before), "the workbook changed");
+}
+
 #[test]
 fn allowed_commands_dont_edit() {
     let mut s = viewer_session();
