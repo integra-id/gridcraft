@@ -175,3 +175,16 @@ fn set_values_range_refuses_what_it_cannot_do() {
     let err = s.execute("chart.setValuesRange", json!({"range": "B2:C4"})).unwrap_err();
     assert!(err.to_string().contains("not one block"), "{err}");
 }
+
+/// A new chart takes Excel's default style (2), whose series follow the theme accents; style 1 is
+/// Excel's greyscale style, which new charts drew in greys after explicit styles were honoured.
+#[test]
+fn a_new_chart_draws_in_the_theme_accents() {
+    let s = single_column();
+    assert_eq!(chart(&s).style, 2);
+    let wb = &s.doc().unwrap().wb;
+    let series = gridcraft_chart::resolve(wb, 0, &chart(&s)).series;
+    let [r, g, b, _] = series[0].color;
+    assert!(r != g || g != b, "the first series is grey: {:?}", series[0].color);
+    assert_eq!(series[0].color, gridcraft_chart::series_color(&wb.theme, 0));
+}

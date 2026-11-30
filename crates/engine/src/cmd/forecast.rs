@@ -453,7 +453,9 @@ fn forecast_sheet(s: &mut Session, p: &Json) -> Result<Json> {
             data_labels: false,
             data_table: None,
             gridlines: true,
-            style: 1,
+            // Excel's default for a new chart (and what an `.xlsx` chart without `c:style` reads as):
+            // style 1 is Excel's greyscale style, which `gridcraft_chart::resolve` draws in greys.
+            style: 2,
             hole_size: 75,
             first_slice_angle: 0,
             x_title: None,

@@ -69,7 +69,9 @@ pub(super) fn insert_pivot_chart(s: &mut Session, p: &Json) -> Result<Json> {
         gridlines: !matches!(kind, ChartKind::Pie | ChartKind::Doughnut | ChartKind::Treemap | ChartKind::Sunburst | ChartKind::Funnel),
         hole_size: 75,
         first_slice_angle: 0,
-        style: 1,
+        // Excel's default for a new chart (and what an `.xlsx` chart without `c:style` reads as):
+        // style 1 is Excel's greyscale style, which `gridcraft_chart::resolve` draws in greys.
+        style: 2,
         x_title: None,
         y_title: None,
         source: None,

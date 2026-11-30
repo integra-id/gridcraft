@@ -289,7 +289,9 @@ pub fn build_chart(s: &Session, p: &Json) -> Result<(usize, Chart)> {
         data_labels: false,
         data_table: None,
         gridlines: !matches!(kind, ChartKind::Pie | ChartKind::Doughnut | ChartKind::Treemap | ChartKind::Sunburst | ChartKind::Funnel),
-        style: 1,
+        // Excel's default for a new chart (and what an `.xlsx` chart without `c:style` reads as):
+        // style 1 is Excel's greyscale style, which `gridcraft_chart::resolve` draws in greys.
+        style: 2,
         hole_size: 75,
         first_slice_angle: 0,
         x_title: None,
