@@ -68,7 +68,9 @@ web-time = "1.1.0"
 rayon = "1"
 regex = { version = "1", default-features = false, features = ["std", "unicode", "perf"] }
 quick-xml = "0.41"
-zip = { version = "9.8.2", default-features = false, features = ["deflate"] }
+# Deflate through flate2 only: zip's `deflate` also builds zopfli, which only levels above 9 use, and
+# GridCraft and craft-zip never ask for one (craft-zip caps its levels at 9).
+zip = { version = "9.8.2", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 sha2 = { version = "0.11", default-features = false }
 # Verifying SHA-1 iterated protection hashes (`crates/model/src/password.rs`).
 sha1 = { version = "0.11", default-features = false }
