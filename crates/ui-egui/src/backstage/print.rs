@@ -32,6 +32,9 @@ pub(super) fn print(app: &mut SheetApp, ui: &mut Ui, bs: &mut Backstage, out: &m
     ui.horizontal_top(|ui| {
         ui.vertical(|ui| {
             ui.set_width(340.0);
+            // A browser has no printer queues to list (the web app sets no `services.printers`), so the web build
+            // leaves the printer controls out.
+            #[cfg(not(target_arch = "wasm32"))]
             if let Some(discover) = &app.services.printers {
                 crate::printing::show(&mut app.printing, ui, discover, |label| lang.tr(label).to_owned());
             }

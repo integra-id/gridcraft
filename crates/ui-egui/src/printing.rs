@@ -7,6 +7,7 @@ pub use craft_print::ui::{Destination, Discover, Duplex, Feedback, Printer, Sett
 /// `State::run` also polls the workers, on top of [`crate::SheetApp::poll_printing`] in `logic`.
 /// That poll is idempotent (it only drains worker messages into the same state), and the
 /// logic-side poll is what lets a hidden window and a logic-only frame see completion, so it stays.
+#[cfg(not(target_arch = "wasm32"))]
 pub fn show(state: &mut State, ui: &mut egui::Ui, discover: &Discover, translate: impl Fn(&str) -> String) {
     ui.push_id("gridcraft_print_settings", |ui| state.run(ui, discover));
     if let Some(message) = &state.message {
