@@ -120,7 +120,7 @@ impl Feature {
             "file.exportCsv" | "file.exportHtml" | "file.saveCopy" | "file.saveAs" => Feature::Export,
             "edit.find" | "edit.findNext" | "edit.findPrevious" | "edit.replace" => Feature::Find,
             "edit.goTo" | "edit.goToSpecial" => Feature::Goto,
-            "edit.copy" => Feature::Copy,
+            "edit.copy" | "edit.copyMarkdown" => Feature::Copy,
             "view.zoom" | "view.zoom100" | "view.zoomToSelection" => Feature::Zoom,
             "view.theme" | "view.darkMode" => Feature::Theme,
             "app.language.set" => Feature::Language,
